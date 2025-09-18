@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Panel</title>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+<style>
+body { font-family: Arial; background:#111; color:#fff; display:flex; justify-content:center; align-items:center; height:100vh; }
+.panel { border:4px solid #ff6600; border-radius:10px; padding:30px; text-align:center; background:#222; width:350px; }
+input, button { width:90%; padding:10px; margin:10px 0; border-radius:5px; border:none; font-size:16px; }
+input { background:#333; color:#fff; }
+button { background:#ff6600; color:#fff; cursor:pointer; }
+#status { font-size:14px; color:#ccc; }
+</style>
+</head>
+<body>
+<div class="panel">
+<h2>Admin Panel</h2>
+<input type="text" id="messageInput" placeholder="Enter message here">
+<br>
+<button onclick="sendMessage()">Send / Update Message</button>
+<button onclick="deleteMessage()">Delete Message</button>
+<div id="status">Ready</div>
+</div>
+
+<script>
+const firebaseConfig = {
+    apiKey: "AIzaSyB_LaFUz-1QB_k4mEiODndjqdcYDbPFr2M",
+    authDomain: "config-v9.firebaseapp.com",
+    databaseURL: "https://config-v9-default-rtdb.firebaseio.com",
+    projectId: "config-v9",
+    storageBucket: "config-v9.firebasestorage.app",
+    messagingSenderId: "985111908826",
+    appId: "1:985111908826:android:6789725f8b3ba06080b0e3"
+};
+
+firebase.initializeApp(firebaseConfig);
+const database = firebase.database();
+const messageRef = database.ref('admin_message');
+
+function sendMessage() {
+    const msg = document.getElementById('messageInput').value.trim();
+    if(!msg){ document.getElementById('status').innerText="Enter a message!"; return; }
+    messageRef.set(msg)
+        .then(()=> {
+            document.getElementById('status').innerText="Message sent!";
+            document.getElementById('messageInput').value="";
+        })
+        .catch(err=>document.getElementById('status').innerText="Error: "+err.message);
+}
+
+function deleteMessage() {
+    messageRef.remove()
+        .then(()=> document.getElementById('status').innerText="Message deleted!")
+        .catch(err=>document.getElementById('status').innerText="Error: "+err.message);
+}
+</script>
+</body>
+</html>
